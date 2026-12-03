@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.84](https://github.com/d0ugal/github-exporter/compare/v0.5.83...v0.5.84) (2026-12-03)
+
+
+### Bug Fixes
+
+* update google.golang.org/genproto/googleapis/api digest to 22e8acf ([#962](https://github.com/d0ugal/github-exporter/issues/962)) ([d70e9ed](https://github.com/d0ugal/github-exporter/commit/d70e9ed1aed573d3f556e3e6420ccc9b93de0900))
+* update google.golang.org/genproto/googleapis/api digest to 28d205f ([#959](https://github.com/d0ugal/github-exporter/issues/959)) ([8d8bb8f](https://github.com/d0ugal/github-exporter/commit/8d8bb8f7ee0fc97190eeae493fed2d3d9bac0a89))
+* update google.golang.org/genproto/googleapis/rpc digest to 22e8acf ([#963](https://github.com/d0ugal/github-exporter/issues/963)) ([4e2e344](https://github.com/d0ugal/github-exporter/commit/4e2e3444de22426e8c27f11be3a965b5c68ec7db))
+* update google.golang.org/genproto/googleapis/rpc digest to 28d205f ([#960](https://github.com/d0ugal/github-exporter/issues/960)) ([ab4a98f](https://github.com/d0ugal/github-exporter/commit/ab4a98fa65790a6d631e08fb1dfb33c751364954))
+
 ## [0.5.83](https://github.com/d0ugal/github-exporter/compare/v0.5.82...v0.5.83) (2026-12-01)
 
 

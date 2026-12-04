@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.85](https://github.com/d0ugal/github-exporter/compare/v0.5.84...v0.5.85) (2026-12-04)
+
+
+### Bug Fixes
+
+* update opentelemetry-go monorepo to v1.48.0 ([#964](https://github.com/d0ugal/github-exporter/issues/964)) ([9fc5a89](https://github.com/d0ugal/github-exporter/commit/9fc5a89a160e30e1970622815a82ba6e25582ebf))
+
 ## [0.5.84](https://github.com/d0ugal/github-exporter/compare/v0.5.83...v0.5.84) (2026-12-03)
 
 

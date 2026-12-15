@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.88](https://github.com/d0ugal/github-exporter/compare/v0.5.87...v0.5.88) (2026-12-15)
+
+
+### Bug Fixes
+
+* update google.golang.org/genproto/googleapis/api digest to 5f09e1c ([#993](https://github.com/d0ugal/github-exporter/issues/993)) ([3515efd](https://github.com/d0ugal/github-exporter/commit/3515efddadcfcba46b6bc952ca8c06d42a5dc60d))
+* update module github.com/klauspost/compress to v1.21.0 ([#990](https://github.com/d0ugal/github-exporter/issues/990)) ([e17f25a](https://github.com/d0ugal/github-exporter/commit/e17f25aaf44825fbd938565b8d792f7b98a2b685))
+
 ## [0.5.87](https://github.com/d0ugal/github-exporter/compare/v0.5.86...v0.5.87) (2026-12-11)
 
 

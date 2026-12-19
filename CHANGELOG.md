@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.89](https://github.com/d0ugal/github-exporter/compare/v0.5.88...v0.5.89) (2026-12-19)
+
+
+### Bug Fixes
+
+* update google.golang.org/genproto/googleapis/rpc digest to 5f09e1c ([#994](https://github.com/d0ugal/github-exporter/issues/994)) ([ed60216](https://github.com/d0ugal/github-exporter/commit/ed60216f485d7a29534ce84348583e4f02aca181))
+* update module github.com/gabriel-vasile/mimetype to v1.4.17 ([#1003](https://github.com/d0ugal/github-exporter/issues/1003)) ([c388612](https://github.com/d0ugal/github-exporter/commit/c388612e19e1cd25fe19b7ed2a8184e67318da80))
+* update module github.com/grpc-ecosystem/grpc-gateway/v2 to v2.35.0 ([#1002](https://github.com/d0ugal/github-exporter/issues/1002)) ([57120f2](https://github.com/d0ugal/github-exporter/commit/57120f2d49e2744b639274f21ac3b1e62eb9384e))
+* update module golang.org/x/crypto to v0.62.0 ([#996](https://github.com/d0ugal/github-exporter/issues/996)) ([e481527](https://github.com/d0ugal/github-exporter/commit/e481527145b150a634a77a2bfefac920c28869ec))
+
 ## [0.5.88](https://github.com/d0ugal/github-exporter/compare/v0.5.87...v0.5.88) (2026-12-15)
 
 

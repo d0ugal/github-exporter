@@ -131,33 +131,31 @@ GITHUB_EXPORTER_GITHUB_RATE_LIMIT_BUFFER=0.8
 
 ## Metrics
 
-The exporter provides the following metrics:
-
-### Repository Metrics
-- `github_repository_stars_total` - Total number of stars
-- `github_repository_forks_total` - Total number of forks
-- `github_repository_issues_open` - Number of open issues
-- `github_repository_issues_closed` - Number of closed issues
-- `github_repository_pull_requests_open` - Number of open pull requests
-- `github_repository_pull_requests_closed` - Number of closed pull requests
-- `github_repository_size_bytes` - Repository size in bytes
-- `github_repository_watchers_total` - Number of watchers
-
-### Organization Metrics
-- `github_organization_public_repos` - Number of public repositories
-- `github_organization_total_repos` - Total number of repositories
-- `github_organization_members_total` - Number of organization members
-
-### Build Status Metrics
-- `github_branch_build_status` - Build status for repository branches (0=failed, 1=success, 2=pending, 3=skipped)
-- `github_workflow_run_status` - Status of workflow runs (0=failed, 1=success, 2=pending, 3=skipped)
-- `github_workflow_run_duration_seconds` - Duration of workflow runs in seconds
-- `github_check_run_status` - Status of check runs (0=failed, 1=success, 2=pending, 3=skipped)
-
-### Rate Limiting Metrics
-- `github_rate_limit_remaining` - Remaining API calls
-- `github_rate_limit_limit` - Total API call limit
-- `github_rate_limit_reset` - Rate limit reset timestamp
+| Metric | Type | Labels | Description |
+| --- | --- | --- | --- |
+| `github_repos_total` | gauge | `org`, `visibility` | Total number of GitHub repositories |
+| `github_repo_info` | gauge | `org`, `repo`, `visibility`, `archived`, `fork`, `language` | Information about GitHub repositories |
+| `github_repo_stars` | gauge | `org`, `repo`, `visibility` | Number of stars for a GitHub repository |
+| `github_repo_forks` | gauge | `org`, `repo`, `visibility` | Number of forks for a GitHub repository |
+| `github_repo_watchers` | gauge | `org`, `repo`, `visibility` | Number of watchers for a GitHub repository |
+| `github_repo_open_issues` | gauge | `org`, `repo`, `visibility` | Number of open issues for a GitHub repository |
+| `github_repo_open_prs` | gauge | `org`, `repo`, `visibility` | Number of open pull requests for a GitHub repository |
+| `github_repo_size_bytes` | gauge | `org`, `repo`, `visibility` | Size of a GitHub repository in bytes |
+| `github_repo_last_updated_timestamp` | gauge | `org`, `repo`, `visibility` | Unix timestamp of the last update for a GitHub repository |
+| `github_repo_created_timestamp` | gauge | `org`, `repo`, `visibility` | Unix timestamp of the creation date for a GitHub repository |
+| `github_orgs_total` | gauge | - | Total number of GitHub organizations |
+| `github_org_public_repos` | gauge | `org` | Number of public repositories for a GitHub organization |
+| `github_org_followers` | gauge | `org` | Number of followers for a GitHub organization |
+| `github_org_following` | gauge | `org` | Number of organizations that a GitHub organization is following |
+| `github_branch_build_status` | gauge | `org`, `repo`, `branch` | Build status for GitHub repository branches (0=failed, 1=success, 2=pending, 3=skipped) |
+| `github_workflow_run_status` | gauge | `org`, `repo`, `workflow`, `branch`, `conclusion` | Status of GitHub workflow runs (0=failed, 1=success, 2=pending, 3=skipped) |
+| `github_check_run_status` | gauge | `org`, `repo`, `check_name`, `branch`, `conclusion` | Status of GitHub check runs (0=failed, 1=success, 2=pending, 3=skipped) |
+| `github_workflow_run_duration_seconds` | gauge | `org`, `repo`, `workflow`, `branch`, `conclusion` | Duration of GitHub workflow runs in seconds |
+| `github_api_calls_total` | counter | `endpoint`, `status` | Total number of GitHub API calls made |
+| `github_api_errors_total` | counter | `endpoint`, `error_type` | Total number of GitHub API errors |
+| `github_rate_limit_total` | gauge | - | Total number of GitHub API requests allowed in the current rate limit window |
+| `github_rate_limit_remaining` | gauge | - | Number of GitHub API requests remaining in the current rate limit window |
+| `github_rate_limit_reset_timestamp` | gauge | - | Unix timestamp when the GitHub API rate limit resets |
 
 ## Development
 
@@ -359,9 +357,6 @@ This allows you to:
 Monitor the exporter itself:
 
 - `github_exporter_info` - Exporter information
-- `github_exporter_up` - Exporter health status
-- `github_exporter_scrape_duration_seconds` - Scrape duration
-- `github_exporter_scrape_errors_total` - Scrape error count
 
 ## License
 

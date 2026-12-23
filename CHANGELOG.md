@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.90](https://github.com/d0ugal/github-exporter/compare/v0.5.89...v0.5.90) (2026-12-23)
+
+
+### Bug Fixes
+
+* update google.golang.org/genproto/googleapis/rpc digest to 6871568 ([#1007](https://github.com/d0ugal/github-exporter/issues/1007)) ([cdfb695](https://github.com/d0ugal/github-exporter/commit/cdfb695773f13d1b50ec15cb7319e7c0c539f49e))
+* update module github.com/cenkalti/backoff/v7 to v7.1.0 ([#1008](https://github.com/d0ugal/github-exporter/issues/1008)) ([ea054e4](https://github.com/d0ugal/github-exporter/commit/ea054e477710875366b7381a7d3a50433274a7eb))
+
 ## [0.5.89](https://github.com/d0ugal/github-exporter/compare/v0.5.88...v0.5.89) (2026-12-22)
 
 

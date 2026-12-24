@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.91](https://github.com/d0ugal/github-exporter/compare/v0.5.90...v0.5.91) (2026-12-24)
+
+
+### Bug Fixes
+
+* update module github.com/cenkalti/backoff/v7 to v7.1.1 ([#1016](https://github.com/d0ugal/github-exporter/issues/1016)) ([4f13951](https://github.com/d0ugal/github-exporter/commit/4f1395191f438c1087c0b1c90010f827100f2eea))
+* update module github.com/google/go-github/v89 to v94 ([#1017](https://github.com/d0ugal/github-exporter/issues/1017)) ([1e21890](https://github.com/d0ugal/github-exporter/commit/1e218902da6439842470c74fbe6f58b58d10c411))
+* update module github.com/grafana/pyroscope-go/godeltaprof to v0.1.13 ([#1014](https://github.com/d0ugal/github-exporter/issues/1014)) ([8d05446](https://github.com/d0ugal/github-exporter/commit/8d0544601f67cc24e91430610b741f6310e97c58))
+* update module github.com/pandatix/go-abnf to v0.6.0 ([#1012](https://github.com/d0ugal/github-exporter/issues/1012)) ([95c4919](https://github.com/d0ugal/github-exporter/commit/95c49194f35497fae06b15136b4990e1bf694452))
+* update module github.com/prometheus/common to v0.75.0 ([#1015](https://github.com/d0ugal/github-exporter/issues/1015)) ([450b2e0](https://github.com/d0ugal/github-exporter/commit/450b2e002d1797266d6e36fff2c4eadbc19e4e5b))
+
 ## [0.5.90](https://github.com/d0ugal/github-exporter/compare/v0.5.89...v0.5.90) (2026-12-23)
 
 

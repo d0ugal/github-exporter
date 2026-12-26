@@ -14,7 +14,7 @@ import (
 	"github.com/d0ugal/github-exporter/internal/metrics"
 	"github.com/d0ugal/promexporter/app"
 	"github.com/d0ugal/promexporter/tracing"
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/prometheus/client_golang/prometheus"
 	"go.opentelemetry.io/otel/attribute"
 	"golang.org/x/time/rate"
@@ -39,11 +39,8 @@ func NewGitHubCollector(cfg *config.Config, metricsRegistry *metrics.GitHubRegis
 	// Default HTTP client has no timeout — a hung TCP connection to
 	// api.github.com would block the collector forever. Wire
 	// cfg.GitHub.Timeout (validated to be at least 1s) through
-	// WithHTTPClient so every API call has a concrete deadline.
-	httpClient := &http.Client{
-		Timeout: cfg.GitHub.Timeout.Duration,
-	}
-	opts := []github.ClientOptionsFunc{github.WithHTTPClient(httpClient)}
+	// WithTimeout so every API call has a concrete deadline.
+	opts := []github.ClientOptionsFunc{github.WithTimeout(cfg.GitHub.Timeout.Duration)}
 	// v88's WithAuthToken rejects an empty string at construction time;
 	// only attach the option when we actually have a token so tests
 	// (and any unauthenticated probes) still build a usable client.

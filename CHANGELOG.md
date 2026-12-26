@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.92](https://github.com/d0ugal/github-exporter/compare/v0.5.91...v0.5.92) (2026-12-26)
+
+
+### Bug Fixes
+
+* update module github.com/bytedance/gopkg to v0.2.0 ([#1020](https://github.com/d0ugal/github-exporter/issues/1020)) ([56f7a6f](https://github.com/d0ugal/github-exporter/commit/56f7a6f0032a3e88e4278089d2965bfb1a72cb9a))
+* update module github.com/cenkalti/backoff/v7 to v7.1.3 ([#1019](https://github.com/d0ugal/github-exporter/issues/1019)) ([270b4f9](https://github.com/d0ugal/github-exporter/commit/270b4f945ead99b4f30d67fc617fd055d2ced6dd))
+* update module github.com/gin-gonic/gin to v1.13.0 ([#1022](https://github.com/d0ugal/github-exporter/issues/1022)) ([3e47387](https://github.com/d0ugal/github-exporter/commit/3e473874cf3f346c9e13152d1fbb07805eb07846))
+
 ## [0.5.91](https://github.com/d0ugal/github-exporter/compare/v0.5.90...v0.5.91) (2026-12-24)
 
 

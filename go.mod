@@ -5,7 +5,6 @@ go 1.27.3
 require (
 	github.com/d0ugal/promexporter v1.14.78
 	github.com/google/go-github/v89 v89.0.0
-	github.com/google/go-github/v94 v94.0.0
 	github.com/prometheus/client_golang v1.25.0
 	go.opentelemetry.io/otel v1.48.0
 	golang.org/x/time v0.16.0
@@ -14,7 +13,7 @@ require (
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
-	github.com/bytedance/gopkg v0.1.4 // indirect
+	github.com/bytedance/gopkg v0.2.0 // indirect
 	github.com/bytedance/sonic v1.16.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/cenkalti/backoff/v7 v7.1.1 // indirect

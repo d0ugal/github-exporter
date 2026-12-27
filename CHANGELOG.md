@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.95](https://github.com/d0ugal/github-exporter/compare/v0.5.94...v0.5.95) (2026-12-27)
+
+
+### Bug Fixes
+
+* update module github.com/cenkalti/backoff/v7 to v7.1.5 ([#1027](https://github.com/d0ugal/github-exporter/issues/1027)) ([a6df697](https://github.com/d0ugal/github-exporter/commit/a6df69761fe34b80c6d3bc60ee489872862f6063))
+
 ## [0.5.94](https://github.com/d0ugal/github-exporter/compare/v0.5.93...v0.5.94) (2026-12-27)
 
 

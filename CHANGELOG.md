@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.93](https://github.com/d0ugal/github-exporter/compare/v0.5.92...v0.5.93) (2026-12-27)
+
+
+### Bug Fixes
+
+* migrate to go-github v94 ([53e055c](https://github.com/d0ugal/github-exporter/commit/53e055cfc8602b22f26183c583d21d12df326f83))
+
 ## [0.5.92](https://github.com/d0ugal/github-exporter/compare/v0.5.91...v0.5.92) (2026-12-26)
 
 

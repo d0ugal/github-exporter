@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.97](https://github.com/d0ugal/github-exporter/compare/v0.5.96...v0.5.97) (2026-12-29)
+
+
+### Bug Fixes
+
+* update module github.com/d0ugal/promexporter to v1.14.80 ([#1031](https://github.com/d0ugal/github-exporter/issues/1031)) ([bdb2b63](https://github.com/d0ugal/github-exporter/commit/bdb2b635a0f7726d96febf61877bfa83f46636b9))
+
 ## [0.5.96](https://github.com/d0ugal/github-exporter/compare/v0.5.95...v0.5.96) (2026-12-28)
 
 

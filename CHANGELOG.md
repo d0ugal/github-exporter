@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.98](https://github.com/d0ugal/github-exporter/compare/v0.5.97...v0.5.98) (2026-12-30)
+
+
+### Bug Fixes
+
+* update module github.com/cloudwego/base64x to v0.1.8 ([#1033](https://github.com/d0ugal/github-exporter/issues/1033)) ([c8788dc](https://github.com/d0ugal/github-exporter/commit/c8788dcde8aa3b5109efd906664549bbee1a0236))
+
 ## [0.5.97](https://github.com/d0ugal/github-exporter/compare/v0.5.96...v0.5.97) (2026-12-29)
 
 

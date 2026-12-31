@@ -1400,10 +1400,11 @@ func (gc *GitHubCollector) collectBranchBuildStatus(ctx context.Context, owner, 
 		return fmt.Errorf("rate limiter error: %w", err)
 	}
 
-	// Get workflow runs for the repository (we'll filter by branch in processing)
+	// Get the branch's most recent workflow runs, newest first
 	workflowRuns, resp, err := gc.client.Actions.ListRepositoryWorkflowRuns(ctx, owner, repo, &github.ListWorkflowRunsOptions{
+		Branch: branch,
 		ListOptions: github.ListOptions{
-			PerPage: 50, // Get more runs to filter by branch
+			PerPage: 50,
 		},
 	})
 	if err != nil {
@@ -1421,6 +1422,7 @@ func (gc *GitHubCollector) collectBranchBuildStatus(ctx context.Context, owner, 
 	// Process workflow runs
 	branchStatus := 1.0 // Default to success
 	hasRuns := false
+	seen := make(map[string]bool)
 
 	for _, run := range workflowRuns.WorkflowRuns {
 		if run.WorkflowID == nil || run.Name == nil || run.HeadBranch == nil {
@@ -1434,6 +1436,18 @@ func (gc *GitHubCollector) collectBranchBuildStatus(ctx context.Context, owner, 
 
 		hasRuns = true
 		workflowName := *run.Name
+
+		// Only the latest run of each workflow counts.
+		if seen[workflowName] {
+			continue
+		}
+
+		seen[workflowName] = true
+
+		// The conclusion is a label, so drop the previous run's series.
+		previous := prometheus.Labels{"org": owner, "repo": repo, "workflow": workflowName, "branch": branch}
+		gc.metrics.GitHubWorkflowRunStatus.DeletePartialMatch(previous)
+		gc.metrics.GitHubWorkflowRunDuration.DeletePartialMatch(previous)
 
 		conclusion := "unknown"
 		if run.Conclusion != nil {
@@ -1462,7 +1476,7 @@ func (gc *GitHubCollector) collectBranchBuildStatus(ctx context.Context, owner, 
 			}).Set(duration)
 		}
 
-		// Update branch status (worst status wins)
+		// Update branch status (worst latest run wins)
 		if statusValue < branchStatus {
 			branchStatus = statusValue
 		}
@@ -1531,6 +1545,10 @@ func (gc *GitHubCollector) collectCheckRuns(ctx context.Context, owner, repo, br
 		if checkRun.Conclusion != nil {
 			conclusion = *checkRun.Conclusion
 		}
+
+		gc.metrics.GitHubCheckRunStatus.DeletePartialMatch(prometheus.Labels{
+			"org": owner, "repo": repo, "check_name": checkName, "branch": branch,
+		})
 
 		// Set check run status metric
 		statusValue := gc.getStatusValue(conclusion)

@@ -206,7 +206,7 @@ The exporter can monitor build status for specific branches by tracking:
 
 - **Workflow Runs**: GitHub Actions workflow execution status and duration
 - **Check Runs**: Status checks, CI/CD pipeline results, and external integrations
-- **Branch Status**: Overall build health per branch (worst status wins)
+- **Branch Status**: Overall build health per branch (worst of each workflow's latest run)
 
 ### Configuration
 

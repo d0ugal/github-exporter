@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.100](https://github.com/d0ugal/github-exporter/compare/v0.5.99...v0.5.100) (2027-01-01)
+
+
+### Bug Fixes
+
+* accept a user account in the orgs list ([4194b88](https://github.com/d0ugal/github-exporter/commit/4194b884ee2a692df248dc14a46f07e080591b58))
+* apply the workflows setting and trim lists from the environment ([9e876c7](https://github.com/d0ugal/github-exporter/commit/9e876c75585d27c817264207dac369f02b7f2916))
+* drop series of repositories that are gone or relabelled ([6f34369](https://github.com/d0ugal/github-exporter/commit/6f34369deb6d4897891e6d3065e864ab0973fbb9))
+* keep collecting after the rate limit runs out ([29d7e02](https://github.com/d0ugal/github-exporter/commit/29d7e022fe85cda7fa8840a3605fe01916b269a5))
+* report repository size in bytes and count PRs without the search API ([6992ffb](https://github.com/d0ugal/github-exporter/commit/6992ffb3ab1c6c020819c6b24df3472cb5fdf392))
+* update module github.com/d0ugal/promexporter to v1.14.81 ([#1046](https://github.com/d0ugal/github-exporter/issues/1046)) ([0159b28](https://github.com/d0ugal/github-exporter/commit/0159b2852e562c8f4590d0aacc06bede3775780a))
+
 ## [0.5.99](https://github.com/d0ugal/github-exporter/compare/v0.5.98...v0.5.99) (2027-01-01)
 
 

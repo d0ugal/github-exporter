@@ -1084,13 +1084,13 @@ func (gc *GitHubCollector) setRepoMetrics(ctx context.Context, owner, repo, visi
 	// Open PRs - we need to fetch this separately as it's not in the basic repo info
 	gc.setOpenPRsMetric(ctx, owner, repo, visibility)
 
-	// Size
+	// Size, which GitHub gives in KiB
 	if repoInfo.Size != nil {
 		gc.metrics.GitHubReposSize.With(prometheus.Labels{
 			"org":        owner,
 			"repo":       repo,
 			"visibility": visibility,
-		}).Set(float64(*repoInfo.Size))
+		}).Set(float64(*repoInfo.Size) * 1024)
 	}
 
 	// Last updated
@@ -1120,18 +1120,16 @@ func (gc *GitHubCollector) setOpenPRsMetric(ctx context.Context, owner, repo, vi
 		return
 	}
 
-	// Use GitHub Search API to get exact count of open pull requests
-	query := fmt.Sprintf("repo:%s/%s type:pr state:open", owner, repo)
-
-	searchResult, resp, err := gc.client.Search.Issues(ctx, query, &github.SearchOptions{
-		ListOptions: github.ListOptions{
-			PerPage: 1, // We only need the count, not the actual PRs
-		},
+	// With one pull request per page, the number of pages is the count. The
+	// search API gives the count directly, but allows only 30 requests a minute.
+	pulls, resp, err := gc.client.PullRequests.List(ctx, owner, repo, &github.PullRequestListOptions{
+		State:       "open",
+		ListOptions: github.ListOptions{PerPage: 1},
 	})
 	if err != nil {
-		slog.Error("Failed to search open PRs", "owner", owner, "repo", repo, "error", err)
+		slog.Error("Failed to count open PRs", "owner", owner, "repo", repo, "error", err)
 		gc.metrics.GitHubAPIErrorsTotal.With(prometheus.Labels{
-			"endpoint":   "search_issues",
+			"endpoint":   "pulls",
 			"error_type": "api_error",
 		}).Inc()
 
@@ -1139,17 +1137,15 @@ func (gc *GitHubCollector) setOpenPRsMetric(ctx context.Context, owner, repo, vi
 	}
 
 	// Update API call metrics
-	if resp != nil {
-		gc.metrics.GitHubAPICallsTotal.With(prometheus.Labels{
-			"endpoint": "search_issues",
-			"status":   fmt.Sprintf("%d", resp.StatusCode),
-		}).Inc()
-	}
+	gc.metrics.GitHubAPICallsTotal.With(prometheus.Labels{
+		"endpoint": "pulls",
+		"status":   fmt.Sprintf("%d", resp.StatusCode),
+	}).Inc()
 
-	// Get the exact count from search results
-	openPRsCount := 0
-	if searchResult != nil && searchResult.Total != nil {
-		openPRsCount = *searchResult.Total
+	// A single page has no link to a last page
+	openPRsCount := len(pulls)
+	if resp.LastPage > 0 {
+		openPRsCount = resp.LastPage
 	}
 
 	gc.metrics.GitHubReposOpenPRs.With(prometheus.Labels{

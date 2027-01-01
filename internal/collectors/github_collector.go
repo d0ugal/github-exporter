@@ -21,6 +21,8 @@ import (
 	"golang.org/x/time/rate"
 )
 
+type repoName struct{ owner, repo string }
+
 // account holds what is reported for an organization, or for a user listed as one.
 type account struct {
 	publicRepos, followers, following *int
@@ -33,6 +35,11 @@ type GitHubCollector struct {
 	client  *github.Client
 	limiter *rate.Limiter
 	mu      sync.RWMutex
+
+	// repos holds the repositories each source listed last, and visibility the
+	// label last used for each, to remove series that no longer apply
+	repos      map[string]map[repoName]bool
+	visibility map[repoName]string
 
 	// users are the configured orgs that turned out to be user accounts
 	users map[string]bool
@@ -803,6 +810,7 @@ func (gc *GitHubCollector) collectOrgRepos(ctx context.Context, org string) erro
 	// Count repositories by visibility
 	publicCount := 0
 	privateCount := 0
+	listed := map[repoName]bool{}
 
 	for _, repo := range repos {
 		// Skip repos with missing required fields
@@ -823,8 +831,11 @@ func (gc *GitHubCollector) collectOrgRepos(ctx context.Context, org string) erro
 		}
 
 		// Set repository metrics
+		listed[repoName{org, *repo.Name}] = true
 		gc.setRepoMetrics(ctx, org, *repo.Name, visibility, repo)
 	}
+
+	gc.dropUnlistedRepos("org:"+org, listed)
 
 	// Set repository counts (double-check org is not empty before setting metrics)
 	if org == "" {
@@ -998,6 +1009,10 @@ func (gc *GitHubCollector) collectRepoMetrics(ctx context.Context) error {
 				"error_type": "api_error",
 			}).Inc()
 
+			if resp != nil && resp.StatusCode == http.StatusNotFound {
+				gc.metrics.DeleteRepoSeries(owner, repo)
+			}
+
 			errorCount++
 
 			continue
@@ -1084,7 +1099,20 @@ func (gc *GitHubCollector) setRepoMetrics(ctx context.Context, owner, repo, visi
 		language = *repoInfo.Language
 	}
 
+	// Visibility is a label on every series of the repository
+	name := repoName{owner, repo}
+	if previous, known := gc.visibility[name]; known && previous != visibility {
+		gc.metrics.DeleteRepoSeries(owner, repo)
+	}
+
+	if gc.visibility == nil {
+		gc.visibility = map[repoName]string{}
+	}
+
+	gc.visibility[name] = visibility
+
 	// Set info metric (always 1 for info metrics)
+	gc.metrics.GitHubReposInfo.DeletePartialMatch(prometheus.Labels{"org": owner, "repo": repo})
 	gc.metrics.GitHubReposInfo.With(prometheus.Labels{
 		"org":        owner,
 		"repo":       repo,
@@ -1159,6 +1187,23 @@ func (gc *GitHubCollector) setRepoMetrics(ctx context.Context, owner, repo, visi
 			"visibility": visibility,
 		}).Set(float64(repoInfo.CreatedAt.Unix()))
 	}
+}
+
+// dropUnlistedRepos removes the series of repositories that a source listed last
+// time and no longer does, because they were deleted, renamed or moved.
+func (gc *GitHubCollector) dropUnlistedRepos(source string, listed map[repoName]bool) {
+	for name := range gc.repos[source] {
+		if !listed[name] {
+			gc.metrics.DeleteRepoSeries(name.owner, name.repo)
+			delete(gc.visibility, name)
+		}
+	}
+
+	if gc.repos == nil {
+		gc.repos = map[string]map[repoName]bool{}
+	}
+
+	gc.repos[source] = listed
 }
 
 // setOpenPRsMetric fetches and sets the open PRs count for a repository
@@ -1268,6 +1313,8 @@ func (gc *GitHubCollector) collectAllRepos(ctx context.Context) error {
 	}
 
 	// Process each repository
+	listed := map[repoName]bool{}
+
 	for _, repo := range allRepos {
 		if repo == nil || repo.Name == nil || repo.Owner == nil || repo.Owner.Login == nil {
 			slog.Warn("Skipping repository with missing required fields", "repo", repo)
@@ -1275,11 +1322,11 @@ func (gc *GitHubCollector) collectAllRepos(ctx context.Context) error {
 		}
 
 		owner := *repo.Owner.Login
-		repoName := *repo.Name
+		name := *repo.Name
 
 		// Skip if owner or repo name is empty
-		if owner == "" || repoName == "" {
-			slog.Warn("Skipping repository with empty owner or name", "owner", owner, "repo", repoName)
+		if owner == "" || name == "" {
+			slog.Warn("Skipping repository with empty owner or name", "owner", owner, "repo", name)
 			continue
 		}
 
@@ -1290,8 +1337,11 @@ func (gc *GitHubCollector) collectAllRepos(ctx context.Context) error {
 		}
 
 		// Set repository metrics
-		gc.setRepoMetrics(ctx, owner, repoName, visibility, repo)
+		listed[repoName{owner, name}] = true
+		gc.setRepoMetrics(ctx, owner, name, visibility, repo)
 	}
+
+	gc.dropUnlistedRepos("accessible", listed)
 
 	slog.Info("Collected metrics for repositories", "count", len(allRepos))
 

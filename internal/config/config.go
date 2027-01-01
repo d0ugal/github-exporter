@@ -100,19 +100,19 @@ func applyEnvVars(cfg *Config) {
 	}
 
 	if orgsStr := os.Getenv("GITHUB_EXPORTER_GITHUB_ORGS"); orgsStr != "" {
-		cfg.GitHub.Orgs = strings.Split(orgsStr, ",")
+		cfg.GitHub.Orgs = ParseStringList(orgsStr)
 	}
 
 	if reposStr := os.Getenv("GITHUB_EXPORTER_GITHUB_REPOS"); reposStr != "" {
-		cfg.GitHub.Repos = strings.Split(reposStr, ",")
+		cfg.GitHub.Repos = ParseStringList(reposStr)
 	}
 
 	if branchesStr := os.Getenv("GITHUB_EXPORTER_GITHUB_BRANCHES"); branchesStr != "" {
-		cfg.GitHub.Branches = strings.Split(branchesStr, ",")
+		cfg.GitHub.Branches = ParseStringList(branchesStr)
 	}
 
 	if workflowsStr := os.Getenv("GITHUB_EXPORTER_GITHUB_WORKFLOWS"); workflowsStr != "" {
-		cfg.GitHub.Workflows = strings.Split(workflowsStr, ",")
+		cfg.GitHub.Workflows = ParseStringList(workflowsStr)
 	}
 
 	if timeoutStr := os.Getenv("GITHUB_EXPORTER_GITHUB_TIMEOUT"); timeoutStr != "" {

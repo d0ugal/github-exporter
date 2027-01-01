@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -1390,6 +1391,12 @@ func (gc *GitHubCollector) collectBuildStatusForAllRepos(ctx context.Context) er
 	return nil
 }
 
+// monitorsWorkflow reports whether a workflow is one of those configured. With
+// none configured, every workflow is monitored.
+func (gc *GitHubCollector) monitorsWorkflow(name string) bool {
+	return len(gc.config.GitHub.Workflows) == 0 || slices.Contains(gc.config.GitHub.Workflows, name)
+}
+
 // errBranchNotFound is returned when a branch does not exist in the repository.
 var errBranchNotFound = errors.New("branch not found")
 
@@ -1434,8 +1441,13 @@ func (gc *GitHubCollector) collectBranchBuildStatus(ctx context.Context, owner, 
 			continue
 		}
 
-		hasRuns = true
 		workflowName := *run.Name
+
+		if !gc.monitorsWorkflow(workflowName) {
+			continue
+		}
+
+		hasRuns = true
 
 		// Only the latest run of each workflow counts.
 		if seen[workflowName] {

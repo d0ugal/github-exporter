@@ -288,3 +288,17 @@ func NewGitHubRegistry(baseRegistry *promexporter_metrics.Registry) *GitHubRegis
 
 	return github
 }
+
+// DeleteRepoSeries removes every series of a repository.
+func (r *GitHubRegistry) DeleteRepoSeries(org, repo string) {
+	labels := prometheus.Labels{"org": org, "repo": repo}
+
+	for _, vec := range []*prometheus.GaugeVec{
+		r.GitHubReposInfo, r.GitHubReposStars, r.GitHubReposForks, r.GitHubReposWatchers,
+		r.GitHubReposOpenIssues, r.GitHubReposOpenPRs, r.GitHubReposSize,
+		r.GitHubReposLastUpdated, r.GitHubReposCreatedAt,
+		r.GitHubBranchBuildStatus, r.GitHubWorkflowRunStatus, r.GitHubCheckRunStatus, r.GitHubWorkflowRunDuration,
+	} {
+		vec.DeletePartialMatch(labels)
+	}
+}

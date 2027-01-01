@@ -21,6 +21,11 @@ import (
 	"golang.org/x/time/rate"
 )
 
+// account holds what is reported for an organization, or for a user listed as one.
+type account struct {
+	publicRepos, followers, following *int
+}
+
 type GitHubCollector struct {
 	config  *config.Config
 	metrics *metrics.GitHubRegistry
@@ -28,6 +33,9 @@ type GitHubCollector struct {
 	client  *github.Client
 	limiter *rate.Limiter
 	mu      sync.RWMutex
+
+	// users are the configured orgs that turned out to be user accounts
+	users map[string]bool
 
 	// Rate limiting state
 	rateLimitTotal     int
@@ -570,7 +578,7 @@ func (gc *GitHubCollector) collectOrgMetrics(ctx context.Context) error {
 
 		// Get organization information
 		apiStart := time.Now()
-		orgInfo, resp, err := gc.client.Organizations.Get(spanCtx, org)
+		orgInfo, resp, err := gc.getAccount(spanCtx, org)
 		apiDuration := time.Since(apiStart).Seconds()
 
 		if err != nil {
@@ -618,22 +626,22 @@ func (gc *GitHubCollector) collectOrgMetrics(ctx context.Context) error {
 		}
 
 		// Set organization metrics
-		if orgInfo.PublicRepos != nil {
+		if orgInfo.publicRepos != nil {
 			gc.metrics.GitHubOrgsPublicRepos.With(prometheus.Labels{
 				"org": org,
-			}).Set(float64(*orgInfo.PublicRepos))
+			}).Set(float64(*orgInfo.publicRepos))
 		}
 
-		if orgInfo.Followers != nil {
+		if orgInfo.followers != nil {
 			gc.metrics.GitHubOrgsFollowers.With(prometheus.Labels{
 				"org": org,
-			}).Set(float64(*orgInfo.Followers))
+			}).Set(float64(*orgInfo.followers))
 		}
 
-		if orgInfo.Following != nil {
+		if orgInfo.following != nil {
 			gc.metrics.GitHubOrgsFollowing.With(prometheus.Labels{
 				"org": org,
-			}).Set(float64(*orgInfo.Following))
+			}).Set(float64(*orgInfo.following))
 		}
 
 		orgDuration := time.Since(orgStart).Seconds()
@@ -733,10 +741,7 @@ func (gc *GitHubCollector) collectOrgRepos(ctx context.Context, org string) erro
 	// Page through every repository for the org. Without the loop we'd only
 	// see the first 100 repositories — orgs like grafana have thousands and
 	// would silently report wrong totals.
-	opt := &github.RepositoryListByOrgOptions{
-		Type:        "all",
-		ListOptions: github.ListOptions{PerPage: 100},
-	}
+	options := github.ListOptions{PerPage: 100}
 
 	var (
 		repos       []*github.Repository
@@ -754,7 +759,7 @@ func (gc *GitHubCollector) collectOrgRepos(ctx context.Context, org string) erro
 		}
 
 		apiStart := time.Now()
-		page, resp, err := gc.client.Repositories.ListByOrg(spanCtx, org, opt)
+		page, resp, err := gc.listAccountRepos(spanCtx, org, options)
 		apiDuration += time.Since(apiStart).Seconds()
 
 		if err != nil {
@@ -781,7 +786,7 @@ func (gc *GitHubCollector) collectOrgRepos(ctx context.Context, org string) erro
 			break
 		}
 
-		opt.Page = resp.NextPage
+		options.Page = resp.NextPage
 	}
 
 	// Update API call metrics — record the status of the final response.
@@ -858,6 +863,47 @@ func (gc *GitHubCollector) collectOrgRepos(ctx context.Context, org string) erro
 	}
 
 	return nil
+}
+
+// getAccount gets an organization. GitHub answers 404 for a user account, so
+// that is looked up as a user instead, and remembered for the next time.
+func (gc *GitHubCollector) getAccount(ctx context.Context, name string) (*account, *github.Response, error) {
+	if !gc.users[name] {
+		org, resp, err := gc.client.Organizations.Get(ctx, name)
+		if err == nil {
+			return &account{org.PublicRepos, org.Followers, org.Following}, resp, nil
+		}
+
+		if resp == nil || resp.StatusCode != http.StatusNotFound {
+			return nil, resp, err
+		}
+
+		if err := gc.limiter.Wait(ctx); err != nil {
+			return nil, nil, fmt.Errorf("rate limiter error: %w", err)
+		}
+	}
+
+	user, resp, err := gc.client.Users.Get(ctx, name)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	if gc.users == nil {
+		gc.users = map[string]bool{}
+	}
+
+	gc.users[name] = true
+
+	return &account{user.PublicRepos, user.Followers, user.Following}, resp, nil
+}
+
+// listAccountRepos gets one page of an organization's or user's repositories.
+func (gc *GitHubCollector) listAccountRepos(ctx context.Context, name string, options github.ListOptions) ([]*github.Repository, *github.Response, error) {
+	if gc.users[name] {
+		return gc.client.Repositories.ListByUser(ctx, name, &github.RepositoryListByUserOptions{ListOptions: options})
+	}
+
+	return gc.client.Repositories.ListByOrg(ctx, name, &github.RepositoryListByOrgOptions{Type: "all", ListOptions: options})
 }
 
 func (gc *GitHubCollector) collectRepoMetrics(ctx context.Context) error {

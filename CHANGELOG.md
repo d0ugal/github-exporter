@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.99](https://github.com/d0ugal/github-exporter/compare/v0.5.98...v0.5.99) (2027-01-01)
+
+
+### Bug Fixes
+
+* report build status from each workflow's latest run ([6625a88](https://github.com/d0ugal/github-exporter/commit/6625a8840fe4a741a3546c6746e000cf18aa24e1))
+* update module github.com/gin-contrib/sse to v1.3.0 ([#1035](https://github.com/d0ugal/github-exporter/issues/1035)) ([94f3453](https://github.com/d0ugal/github-exporter/commit/94f345343677ec73d2481c10dc9c45284d57090e))
+
 ## [0.5.98](https://github.com/d0ugal/github-exporter/compare/v0.5.97...v0.5.98) (2026-12-30)
 
 

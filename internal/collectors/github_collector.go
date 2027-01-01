@@ -502,7 +502,7 @@ func (gc *GitHubCollector) updateRateLimiter() {
 	resetTime := gc.rateLimitReset
 	gc.mu.RUnlock()
 
-	if remaining <= 0 || resetTime.IsZero() {
+	if resetTime.IsZero() {
 		return
 	}
 
@@ -514,7 +514,10 @@ func (gc *GitHubCollector) updateRateLimiter() {
 
 	// Calculate rate: remaining requests / time until reset
 	// Apply buffer to stay under limit
-	effectiveRemaining := int(float64(remaining) * gc.config.GitHub.RateLimitBuffer)
+	// With nothing left, allow one request by the time the limit resets. A rate
+	// of zero would block the collector for good, including the request that
+	// finds out about the reset.
+	effectiveRemaining := max(int(float64(remaining)*gc.config.GitHub.RateLimitBuffer), 1)
 	ratePerSecond := float64(effectiveRemaining) / timeUntilReset.Seconds()
 
 	gc.limiter.SetLimit(rate.Limit(ratePerSecond))

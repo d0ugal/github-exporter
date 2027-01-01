@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/d0ugal/promexporter/app"
 	"github.com/google/go-github/v94/github"
 	"golang.org/x/time/rate"
 )
@@ -24,6 +25,7 @@ func newCollectorFor(t *testing.T, api http.Handler) *GitHubCollector {
 	}
 
 	gc := createTestCollector()
+	gc.app = app.New("test")
 	gc.client = client
 	gc.limiter = rate.NewLimiter(rate.Inf, 1)
 
